@@ -1,0 +1,10 @@
+name = "zerodb-cloudflare-worker"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[vars]
+ZERODB_BASE_URL = "https://api.ainative.studio"
+# ALLOWED_ORIGINS = "https://yourapp.com,https://localhost:3000"
+
+# Set ZERODB_API_KEY as a secret:
+# wrangler secret put ZERODB_API_KEY
