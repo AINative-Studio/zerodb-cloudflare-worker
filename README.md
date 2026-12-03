@@ -22,13 +22,19 @@ wrangler deploy
 ## API
 
 ### `POST /search`
+
+Searches by vector. Embed your text first and pass the embedding as `vector`.
+
 ```json
 {
   "namespace": "my-docs",
-  "query": "semantic search query",
+  "vector": [0.1, 0.2, "..."],
   "top_k": 10
 }
 ```
+
+A `query` string is not supported — the upstream vector-search endpoint takes
+no text field — and returns `400 text_query_unsupported`.
 
 ### `POST /upsert`
 ```json
