@@ -48,7 +48,31 @@ export default {
         top_k?: number;
       };
 
-      const upstream = await fetch(`${baseUrl}/api/v1/public/vectors/search`, {
+      // `query` (text) has no upstream equivalent: VectorSearchRequest requires
+      // `vector` and declares no text field, so a text-only call could never
+      // have worked. It previously forwarded `query` and returned the upstream
+      // error, which read as a transient API fault rather than an unsupported
+      // feature. Reject it here with an explanation instead.
+      if (!body.vector && body.query) {
+        return Response.json(
+          {
+            error: 'text_query_unsupported',
+            detail:
+              'This endpoint searches by vector only. Embed the text first, ' +
+              'then pass the result as `vector`.',
+          },
+          { status: 400, headers: cors },
+        );
+      }
+
+      if (!body.vector) {
+        return Response.json(
+          { error: 'vector_required', detail: '`vector` is required.' },
+          { status: 400, headers: cors },
+        );
+      }
+
+      const upstream = await fetch(`${baseUrl}/api/v1/public/v1/vectors/search`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -56,7 +80,6 @@ export default {
         },
         body: JSON.stringify({
           namespace: body.namespace,
-          query: body.query,
           vector: body.vector,
           top_k: body.top_k ?? 10,
         }),
@@ -73,7 +96,7 @@ export default {
     if (url.pathname === '/upsert' && request.method === 'POST') {
       const body = await request.json();
 
-      const upstream = await fetch(`${baseUrl}/api/v1/public/vectors/upsert`, {
+      const upstream = await fetch(`${baseUrl}/api/v1/public/v1/vectors/upsert`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
